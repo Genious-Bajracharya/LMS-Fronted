@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import CourseCard from "@/components/common/cards/CourseCard";
 import { getCourses } from "@/lib/api";

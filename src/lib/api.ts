@@ -65,7 +65,7 @@ export const getVideosByCourse = async (courseId: string) => {
   return data;
 };
 
-export const createVideo = async (formData: { courseId: string, title: string; url: string }) => {
+export const createVideo = async (formData: { courseId: string, title: string; url: string;duration: string }) => {
   const { data } = await apiClient.post("/videos", formData);
   return data;
 };

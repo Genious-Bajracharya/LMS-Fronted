@@ -8,6 +8,7 @@ interface Video {
   _id: string;
   title: string;
   url: string;
+  duration:string;
 }
 
 interface Course {
@@ -21,8 +22,8 @@ export default function AdminCourseDetail() {
   const { id } = useParams();
   const [course, setCourse] = useState<Course | null>(null);
   const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
-  const [newVideo, setNewVideo] = useState({ title: "", url: "" });
-  const [editData, setEditData] = useState({ title: "", description: "" });
+  const [newVideo, setNewVideo] = useState({ title: "", url: "",duration:"" });
+  const [editData, setEditData] = useState({ title: "", description: "",duration: "" });
   
   if (!id) {
     throw new Error("Missing course ID");
@@ -34,7 +35,7 @@ export default function AdminCourseDetail() {
     const res = await getCourseById(id as string)
     console.log(res)
     setCourse(res);
-    setEditData({ title: res.title, description: res.description });
+    setEditData({ title: res.title, description: res.description,duration: res.duration });
   };
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function AdminCourseDetail() {
   // Add video
   const handleAddVideo = async () => {
     await createVideo({courseId: id as string,...newVideo})
-    setNewVideo({ title: "", url: "" });
+    setNewVideo({ title: "", url: "",duration:"" });
     fetchCourse();
   };
 
@@ -63,7 +64,7 @@ export default function AdminCourseDetail() {
   if (!course) return <p className="p-4">Loading...</p>;
 
   return (
-    <div className="p-6 space-y-8 bg-gray-50 min-h-screen">
+    <div className="p-6 space-y-8 bg-gray-50 min-h-screen text-black">
   {/* Edit Course Info */}
   <section className="bg-white shadow-md p-6 rounded-lg max-w-3xl mx-auto">
     <h2 className="text-2xl font-bold mb-4">Edit Course Info</h2>
@@ -104,6 +105,13 @@ export default function AdminCourseDetail() {
       placeholder="Video URL"
       value={newVideo.url}
       onChange={(e) => setNewVideo({ ...newVideo, url: e.target.value })}
+    />
+    <input
+      type="url"
+      className="border border-gray-300 rounded-md p-3 w-full mb-4 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+      placeholder="Duration"
+      value={newVideo.duration}
+      onChange={(e) => setNewVideo({ ...newVideo, duration: e.target.value })}
     />
     <button
       onClick={handleAddVideo}

@@ -17,8 +17,10 @@ export default function UsersPage() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchUsers = async () =>{
+    setLoading(true)
     const users = await getAllUsers()
     setUsers(users)
+    setLoading(false)
   }
 
   const handleDelete = async (id: string) => {

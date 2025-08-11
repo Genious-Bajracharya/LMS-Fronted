@@ -1,7 +1,7 @@
-import VideoForm from "@/forms/VideoForm"
+// import VideoForm from "@/forms/VideoForm"
 const AddVideo = () =>{
     return(
-        <VideoForm/>
+        <></>
     )
 }
 
