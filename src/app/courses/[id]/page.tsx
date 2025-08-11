@@ -190,7 +190,7 @@ export default function CourseDetail() {
       )}
 
       {/* Video List */}
-      <VideoList videos={course.videos} onSelect={setSelectedVideo} />
+      <VideoList videos={course.videos} onSelect={setSelectedVideo} progressMap={progressMap} />
     </div>
   );
 }
