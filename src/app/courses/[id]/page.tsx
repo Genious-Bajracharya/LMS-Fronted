@@ -12,42 +12,60 @@
 //   const [course, setCourse] = useState<CourseInterface | null>(null);
 //   const [selectedVideo, setSelectedVideo] = useState<VideoInterface | null>(null);
 //   const [progressMap, setProgressMap] = useState<Record<string, number>>({});
+//   const [loading, setLoading] = useState(true);
 
-//   // Fetch course and saved progress
 //   useEffect(() => {
 //     if (!id) return;
 
-//     (async () => {
+//     async function fetchData() {
+//       setLoading(true);
 //       try {
-//         const data = await getCourseById(id as string);
-//         setCourse(data);
+//         const courseData = await getCourseById(id as string);
+//         setCourse(courseData);
 
-//         const progress = await getProgress(id as string);
+//         const progressData = await getProgress(id as string);
 //         const map: Record<string, number> = {};
-//         progress?.forEach((p: any) => {
+//         progressData?.forEach((p: any) => {
 //           if (p?.video?._id && typeof p.watchedDuration === "number") {
 //             map[p.video._id] = p.watchedDuration;
 //           }
 //         });
 //         setProgressMap(map);
-//       } catch (err) {
-//         console.error(err);
+
+//         // Set first video as selected by default
+//         if (courseData?.videos?.length > 0) {
+//           setSelectedVideo(courseData.videos[0]);
+//         }
+//       } catch (error) {
+//         console.error(error);
+//       } finally {
+//         setLoading(false);
 //       }
-//     })();
+//     }
+
+//     fetchData();
 //   }, [id]);
 
-//   if (!course) return <div className="text-white p-4">Loading...</div>;
+//   if (loading) {
+//     return <div className="text-white p-4">Loading course...</div>;
+//   }
 
-//   // Calculate course completion
-//   const totalDuration = course.videos.length * 480; // Replace with real durations if possible
+//   if (!course) {
+//     return <div className="text-white p-4">Course not found</div>;
+//   }
+
+//   if (!course.videos || course.videos.length === 0) {
+//     return <div className="text-white p-4">No videos available for this course.</div>;
+//   }
+
+//   // Calculate course completion based on real video durations (assuming course.videos have 'duration' in seconds)
+//   const totalDuration = course.videos.reduce((sum, video) => sum + (video.duration || 0), 0);
 //   const totalWatched = course.videos.reduce(
-//     (sum, v) => sum + (progressMap[v._id] || 0),
+//     (sum, video) => sum + (progressMap[video._id] || 0),
 //     0
 //   );
-//   const completionPercent = Math.min(
-//     Math.floor((totalWatched / totalDuration) * 100),
-//     100
-//   );
+//   const completionPercent =
+//     totalDuration > 0 ? Math.min(Math.floor((totalWatched / totalDuration) * 100), 100) : 0;
 
 //   return (
 //     <div className="min-h-screen bg-black text-white p-8">
@@ -68,11 +86,11 @@
 //       </div>
 
 //       {/* Video Player */}
-//       {selectedVideo && (
+//       {selectedVideo && progressMap && (
 //         <VideoPlayerWithProgress
 //           courseId={id as string}
 //           video={selectedVideo}
-//           savedProgress={progressMap[selectedVideo._id] || 0}
+//           savedProgress={progressMap[selectedVideo._id] ?? 0}
 //           onProgressSaved={(watched) =>
 //             setProgressMap((prev) => ({
 //               ...prev,
@@ -83,7 +101,7 @@
 //       )}
 
 //       {/* Video List */}
-//       <VideoList videos={course.videos} onSelect={setSelectedVideo} />
+//       <VideoList videos={course.videos} onSelect={setSelectedVideo} progressMap={progressMap} />
 //     </div>
 //   );
 // }
@@ -104,50 +122,50 @@ export default function CourseDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return;
+  if (!id) return;
 
-    async function fetchData() {
-      setLoading(true);
-      try {
-        const courseData = await getCourseById(id as string);
-        setCourse(courseData);
+  async function fetchData() {
+    setLoading(true);
+    try {
+      const courseData = await getCourseById(id as string);
+      console.log("Course data fetched:", courseData);  // <-- log course data
+      setCourse(courseData);
 
-        const progressData = await getProgress(id as string);
-        const map: Record<string, number> = {};
-        progressData?.forEach((p: any) => {
-          if (p?.video?._id && typeof p.watchedDuration === "number") {
-            map[p.video._id] = p.watchedDuration;
-          }
-        });
-        setProgressMap(map);
+      const progressData = await getProgress(id as string);
+      console.log("Progress data fetched:", progressData); 
+      console.log("Fetched course videos:", courseData.videos); // <-- log raw progress data
 
-        // Set first video as selected by default
-        if (courseData?.videos?.length > 0) {
-          setSelectedVideo(courseData.videos[0]);
+      const map: Record<string, number> = {};
+      progressData?.forEach((p: any) => {
+        if (p?.video?._id && typeof p.watchedDuration === "number") {
+          map[p.video._id] = p.watchedDuration;
         }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
+      });
+      console.log("Progress map constructed:", map);  // <-- log progress map
+
+      setProgressMap(map);
+
+      // Set first video as selected by default
+      if (courseData?.videos?.length > 0) {
+        setSelectedVideo(courseData.videos[0]);
+        console.log("Selected first video:", courseData.videos[0]);  // <-- log selected video
       }
+    } catch (error) {
+      console.error("Error in fetchData:", error);
+    } finally {
+      setLoading(false);
     }
-
-    fetchData();
-  }, [id]);
-
-  if (loading) {
-    return <div className="text-white p-4">Loading course...</div>;
   }
 
-  if (!course) {
-    return <div className="text-white p-4">Course not found</div>;
-  }
+  fetchData();
+}, [id]);
 
-  if (!course.videos || course.videos.length === 0) {
+  if (loading) return <div className="text-white p-4">Loading course...</div>;
+  if (!course) return <div className="text-white p-4">Course not found</div>;
+  if (!course.videos || course.videos.length === 0)
     return <div className="text-white p-4">No videos available for this course.</div>;
-  }
 
-  // Calculate course completion based on real video durations (assuming course.videos have 'duration' in seconds)
+  // Calculate course completion based on real video durations
   const totalDuration = course.videos.reduce((sum, video) => sum + (video.duration || 0), 0);
   const totalWatched = course.videos.reduce(
     (sum, video) => sum + (progressMap[video._id] || 0),
@@ -158,11 +176,9 @@ export default function CourseDetail() {
 
   return (
     <div className="min-h-screen bg-black text-white p-8">
-      {/* Course Header */}
       <h1 className="text-3xl font-bold mb-2">{course.title}</h1>
       <p className="mb-4 text-gray-400">{course.description}</p>
 
-      {/* Course Completion */}
       <div className="mb-6">
         <p className="text-sm text-gray-400">Course Completion</p>
         <div className="w-full bg-gray-700 rounded-full h-2 mt-1">
@@ -174,8 +190,18 @@ export default function CourseDetail() {
         <p className="text-sm mt-1 text-gray-400">{completionPercent}% complete</p>
       </div>
 
-      {/* Video Player */}
-      {selectedVideo && progressMap && (
+      {selectedVideo && (
+        // <VideoPlayerWithProgress
+        //   courseId={id as string}
+        //   video={selectedVideo}
+        //   savedProgress={progressMap[selectedVideo._id] ?? 0}
+        //   onProgressSaved={(watched) =>
+        //     setProgressMap((prev) => ({
+        //       ...prev,
+        //       [selectedVideo._id]: watched,
+        //     }))
+        //   }
+        // />
         <VideoPlayerWithProgress
           courseId={id as string}
           video={selectedVideo}
@@ -189,7 +215,6 @@ export default function CourseDetail() {
         />
       )}
 
-      {/* Video List */}
       <VideoList videos={course.videos} onSelect={setSelectedVideo} progressMap={progressMap} />
     </div>
   );
