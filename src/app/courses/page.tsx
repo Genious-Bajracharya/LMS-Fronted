@@ -4,9 +4,9 @@ import { getCourses } from "@/lib/api";
 
 const CourseList = async () => {
   const courses = await getCourses();
-
+  
   return (
-    <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-6 bg-black min-h-screen">
+    <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-6 min-h-screen plr">
       {courses.map((course: any) => (
         <CourseCard
           key={course._id}

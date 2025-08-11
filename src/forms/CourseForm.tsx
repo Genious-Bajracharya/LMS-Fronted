@@ -28,33 +28,36 @@ export default function CourseForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-w-lg mx-auto">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-lg mx-auto text-black p-8 rounded-lg shadow-md">
       <div>
-        <label>Course Title</label>
+        <label className="block mb-2 font-semibold text-gray-700">Course Title</label>
         <input
           type="text"
           {...register("title")}
-          className="w-full border p-2 rounded"
+          className="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+          placeholder="Enter course title"
         />
-        {errors.title && <p className="text-red-500">{errors.title.message}</p>}
+        {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>}
       </div>
 
       <div>
-        <label>Description</label>
+        <label className="block mb-2 font-semibold text-gray-700">Description</label>
         <textarea
           {...register("description")}
-          className="w-full border p-2 rounded"
+          className="w-full border border-gray-300 rounded-md p-3 h-24 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+          placeholder="Write a short course description"
         />
-        {errors.description && <p className="text-red-500">{errors.description.message}</p>}
+        {errors.description && <p className="mt-1 text-sm text-red-600">{errors.description.message}</p>}
       </div>
 
       <button
         type="submit"
         disabled={isSubmitting}
-        className="bg-blue-500 text-white px-4 py-2 rounded"
+        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold py-3 rounded-md transition"
       >
         {isSubmitting ? "Creating..." : "Create Course"}
       </button>
     </form>
+
   );
 }

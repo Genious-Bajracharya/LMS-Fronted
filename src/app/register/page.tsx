@@ -2,7 +2,9 @@ import RegisterForm from "@/forms/RegisterForm"
 
 const Register = () =>{
     return(
-        <RegisterForm/>
+        <div className="min-h-screen grid items-center">
+            <RegisterForm/>
+        </div>
     )
 }
 

@@ -49,12 +49,12 @@ export const createCourse = async (formData: { title: string; description: strin
 };
 
 export const updateCourse = async (id: string, formData: { title?: string; description?: string }) => {
-  const { data } = await apiClient.put(`/courses/${id}`, formData);
+  const { data } = await apiClient.put(`/admin/courses/${id}`, formData);
   return data;
 };
 
 export const deleteCourse = async (id: string) => {
-  const { data } = await apiClient.delete(`/courses/${id}`);
+  const { data } = await apiClient.delete(`admin/courses/${id}`);
   return data;
 };
 
@@ -65,7 +65,7 @@ export const getVideosByCourse = async (courseId: string) => {
   return data;
 };
 
-export const createVideo = async (formData: { courseId: string; title: string; url: string }) => {
+export const createVideo = async (formData: { courseId: string, title: string; url: string }) => {
   const { data } = await apiClient.post("/videos", formData);
   return data;
 };
@@ -76,7 +76,7 @@ export const updateVideo = async (id: string, formData: { title?: string; url?: 
 };
 
 export const deleteVideo = async (id: string) => {
-  const { data } = await apiClient.delete(`/videos/${id}`);
+  const { data } = await apiClient.delete(`/admin/videos/${id}`);
   return data;
 };
 
@@ -84,13 +84,19 @@ export const deleteVideo = async (id: string) => {
 
 export const getProgress = async (courseId: string) => {
   const { data } = await apiClient.get(`/progress/${courseId}`);
-  return data;
+  return data.progress; // return only progress
 };
 
-export const updateProgress = async (formData: { courseId: string; videoId: string; progress: number }) => {
+export const updateProgress = async (formData: {
+  courseId: string;
+  videoId: string;
+  watchedDuration: number;
+  videoDuration: number;
+}) => {
   const { data } = await apiClient.post("/progress", formData);
-  return data;
+  return data.progress; // return only updated progress object
 };
+
 
 // Admin
 
@@ -107,4 +113,14 @@ export const updateUserRole = async (id: string, role: string) => {
 export const deleteUser = async (id: string) => {
   const { data } = await apiClient.delete(`/admin/users/${id}`);
   return data;
+};
+
+export const deleteUserById = async (id: string) => {
+  const { data } = await apiClient.delete(`/admin/users/${id}`);
+  return data; 
+};
+
+export const getUserById = async (id: string) => {
+  const { data } = await apiClient.get(`/admin/users/${id}`);
+  return data.user; 
 };

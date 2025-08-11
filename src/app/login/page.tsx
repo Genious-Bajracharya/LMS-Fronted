@@ -2,7 +2,10 @@ import LoginForm from "@/forms/LoginForm"
 
 const Login = () =>{
     return(
-        <LoginForm/>
+        <div className="min-h-screen grid items-center">
+
+            <LoginForm/>
+        </div>
     )
 }
 
